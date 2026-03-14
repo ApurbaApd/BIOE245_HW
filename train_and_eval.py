@@ -39,12 +39,23 @@ def main(data_flag, output_root, num_epochs, gpu_ids, batch_size,
         id = int(str_id)
         if id >= 0:
             gpu_ids.append(id)
-
+            
     if len(gpu_ids) > 0:
-        os.environ["CUDA_VISIBLE_DEVICES"]=str(gpu_ids[0])
-        device = torch.device('cuda:0')  # After setting CUDA_VISIBLE_DEVICES, use cuda:0
+        if torch.cuda.is_available():
+            os.environ["CUDA_VISIBLE_DEVICES"] = str(gpu_ids[0])
+            device = torch.device('cuda:0')
+        elif torch.backends.mps.is_available():
+            device = torch.device('mps')
+        else:
+            device = torch.device('cpu')
     else:
-        device = torch.device('cpu') 
+        device = torch.device('cpu')
+
+    # if len(gpu_ids) > 0:
+    #     os.environ["CUDA_VISIBLE_DEVICES"]=str(gpu_ids[0])
+    #     device = torch.device('cuda:0')  # After setting CUDA_VISIBLE_DEVICES, use cuda:0
+    # else:
+    #     device = torch.device('cpu') 
     
     output_root = os.path.join(output_root, data_flag, time.strftime("%y%m%d_%H%M%S"))
     if not os.path.exists(output_root):
@@ -268,7 +279,7 @@ if __name__ == '__main__':
                         help='output root, where to save models and results',
                         type=str)
     parser.add_argument('--num_epochs',
-                        default=100,
+                        default=20,
                         help='num of epochs of training, the script would only test model if set num_epochs to 0',
                         type=int)
     parser.add_argument('--size',
